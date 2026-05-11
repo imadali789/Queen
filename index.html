@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Will You Be My Love?</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins&family=Dancing+Script&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+
+body{
+height:100vh;
+overflow:hidden;
+background:linear-gradient(135deg,#ffd1dc,#ff7aa2);
+display:flex;
+justify-content:center;
+align-items:center;
+text-align:center;
+}
+
+.container{z-index:10;position:relative;max-width:700px;padding:20px;}
+
+.bear{font-size:60px;animation:bounce 1.5s infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
+
+h1{
+font-family:'Dancing Script',cursive;
+font-size:2.4rem;
+color:white;
+text-shadow:0 2px 10px rgba(0,0,0,0.2);
+margin:15px 0;
+}
+
+.subtitle{color:white;font-style:italic;margin-bottom:20px;}
+
+.footer{margin-top:20px;color:white;}
+
+.buttons{display:flex;justify-content:center;gap:40px;margin-top:20px;}
+
+button{
+cursor:pointer;
+border:none;
+font-size:1.2rem;
+padding:15px 30px;
+border-radius:50px;
+transition:0.3s;
+}
+
+#yesBtn{
+background:linear-gradient(45deg,#ff0033,#ff5e7e);
+color:white;
+box-shadow:0 0 20px rgba(255,0,100,0.5);
+}
+
+#yesBtn:hover{transform:scale(1.1);}
+
+#noBtn{
+background:white;
+color:#ff2d55;
+border:2px solid #ff2d55;
+position:relative;
+}
+
+/* hearts */
+.heart{
+position:fixed;
+bottom:-20px;
+font-size:20px;
+animation:floatUp linear forwards;
+opacity:0.7;
+}
+
+@keyframes floatUp{
+0%{transform:translateY(0);opacity:0}
+20%{opacity:1}
+100%{transform:translateY(-110vh);opacity:0}
+}
+
+/* celebration */
+#celebration{
+display:none;
+position:fixed;
+top:0;left:0;
+width:100%;height:100%;
+background:linear-gradient(135deg,#ff4d6d,#ff99b6);
+color:white;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+z-index:999;
+}
+
+#celebration h1{
+font-size:3rem;
+animation:pulse 1s infinite;
+}
+
+@keyframes pulse{
+0%,100%{transform:scale(1)}
+50%{transform:scale(1.2)}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="mainContent">
+  <div class="bear">🐻</div>
+
+  <h1>Will You Be My Love, The Queen👑 Victoria?</h1>
+
+  <div class="subtitle">It took me a lot of courage to ask you this...</div>
+
+  <div class="buttons">
+    <button id="yesBtn">Yes ❤️</button>
+    <button id="noBtn">No 💔</button>
+  </div>
+
+  <div class="footer">
+    Every love story is beautiful, but ours is my favourite
+  </div>
+</div>
+
+<div id="celebration">
+  <h1>Yayyyy!! 🎉</h1>
+  <div style="font-size:60px;">💖</div>
+  <p>I knew you'd say yes. Love you 😘...</p>
+</div>
+
+<script>
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+const mainContent = document.getElementById("mainContent");
+const celebration = document.getElementById("celebration");
+
+let noCount = 0;
+
+/* ===== EMAIL SENDER (FORMSUBMIT) ===== */
+function sendEmail(choice){
+  fetch("https://formsubmit.co/ajax/imad45622@gmail.com", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: "Victoria Proposal Page",
+      message: `
+Choice: ${choice}
+No Clicks: ${noCount}
+Time: ${new Date().toLocaleString()}
+      `
+    })
+  });
+}
+
+/* ===== HEARTS ===== */
+function createHeart(){
+  const heart=document.createElement("div");
+  heart.classList.add("heart");
+  heart.innerText="❤️";
+  heart.style.left=Math.random()*100+"vw";
+  heart.style.fontSize=(Math.random()*20+10)+"px";
+  heart.style.animationDuration=(Math.random()*3+3)+"s";
+  document.body.appendChild(heart);
+  setTimeout(()=>heart.remove(),6000);
+}
+setInterval(createHeart,300);
+
+/* ===== NO BUTTON ===== */
+const messages=[
+"Nope, not an option!",
+"Try again!",
+"You sure about that?",
+"Not happening!",
+"Think again!",
+"you're losing a loving person",
+"Push harder",
+"No💔"
+];
+
+let msgIndex=0;
+
+function moveNo(){
+  noCount++;
+
+  const yesRect=yesBtn.getBoundingClientRect();
+  const w=noBtn.offsetWidth;
+  const h=noBtn.offsetHeight;
+
+  let x,y,ok=false;
+
+  while(!ok){
+    x=Math.random()*(window.innerWidth-w);
+    y=Math.random()*(window.innerHeight-h);
+
+    const overlap=
+      x<yesRect.right+50 &&
+      x+w>yesRect.left-50 &&
+      y<yesRect.bottom+50 &&
+      y+h>yesRect.top-50;
+
+    if(!overlap)ok=true;
+  }
+
+  noBtn.style.position="fixed";
+  noBtn.style.left=x+"px";
+  noBtn.style.top=y+"px";
+  noBtn.innerText=messages[msgIndex];
+  msgIndex=(msgIndex+1)%messages.length;
+
+  sendEmail("NO clicked");
+}
+
+noBtn.addEventListener("click",moveNo);
+noBtn.addEventListener("touchstart",moveNo);
+
+/* ===== YES BUTTON ===== */
+yesBtn.addEventListener("click",()=>{
+  sendEmail("YES clicked");
+
+  mainContent.style.display="none";
+  celebration.style.display="flex";
+});
+</script>
+
+</body>
+</html>
